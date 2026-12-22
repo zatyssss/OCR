@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroOCR | Intelligent Document Processing</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  font-family: Arial, sans-serif;
+  color: #17233b;
+}
+
+header {
+  background: linear-gradient(120deg,#071b38,#104c89);
+  color: white;
+  padding: 32px 7%;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+header span {
+  color: #46e5d3;
+}
+
+header p {
+  color: #c5d9ef;
+  margin-bottom: 0;
+}
+
+main {
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 5px 20px #10284a0d;
+  border: 1px solid #e2e8f0;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.upload {
+  display: block;
+  border: 2px dashed #8bb8e5;
+  border-radius: 14px;
+  background: #f0f7ff;
+  padding: 35px 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload:hover {
+  background: #e2efff;
+}
+
+.icon {
+  font-size: 38px;
+  color: #1263bd;
+}
+
+small {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+button {
+  background: #1263bd;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:hover {
+  background: #0c4688;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #334155;
+}
+
+.green {
+  background: #087f70;
+}
+
+#scan {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+}
+
+#preview {
+  width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 15px;
+  display: none;
+  background: #f8fafc;
+}
+
+progress {
+  width: 100%;
+  height: 15px;
+  margin-top: 15px;
+  accent-color: #087f70;
+}
+
+#status {
+  font-size: 14px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.field {
+  margin: 15px 0;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: bold;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+input[type=text], textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d4dfeb;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 14px;
+  color: #17233b;
+}
+
+textarea {
+  height: 230px;
+  resize: vertical;
+  font-family: monospace;
+  line-height: 1.6;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric {
+  background: #eef6ff;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.metric strong {
+  display: block;
+  color: #1258a5;
+  font-size: 22px;
+  margin-top: 8px;
+}
+
+#review {
+  background: #fff7e6;
+  color: #975400;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+.bottom {
+  margin-top: 22px;
+}
+
+.notice {
+  background: #e4f6f2;
+  color: #11665b;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  padding: 25px;
+}
+
+@media(max-width:750px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 26px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>NEURO<span>OCR</span></h1>
+  <p>Intelligent Document Processing & Data Extraction</p>
+</header>
+
+<main>
+
+<div class="notice">
+  Browser-based OCR. Document images are processed locally.
+  Review extracted information before using it.
+</div>
+
+<div class="grid">
+
+<section class="card">
+
+  <h2>01. Upload Document</h2>
+
+  <label class="upload" for="file">
+    <div class="icon">⇧</div>
+    <p><b>Click to upload your document</b></p>
+    <small>JPG, PNG or WEBP | Maximum 10 MB</small>
+  </label>
+
+  <input type="file" id="file"
+    accept="image/jpeg,image/png,image/webp" hidden>
+
+  <img id="preview" alt="Uploaded document preview">
+
+  <button id="scan" disabled>
+    Extract Document
+  </button>
+
+  <progress id="progress" value="0" max="100"></progress>
+
+  <p id="status" role="status">Waiting for document</p>
+
+  <button class="secondary" id="reset">
+    Clear Document
+  </button>
+
+</section>
+
+<section class="card">
+
+  <h2>02. Extraction Results</h2>
+
+  <div class="metrics">
+
+    <div class="metric">
+      <small>OCR Confidence</small>
+      <strong id="confidence">—</strong>
+    </div>
+
+    <div class="metric">
+      <small>Processing Time</small>
+      <strong id="time">—</strong>
+    </div>
+
+  </div>
+
+  <div id="review">Awaiting extraction</div>
+
+  <div class="field">
+    <label for="type">Document Type</label>
+    <input type="text" id="type" readonly>
+  </div>
+
+  <div class="field">
+    <label for="name">Full Name</label>
+    <input type="text" id="name" readonly>
+  </div>
+
+  <div class="field">
+    <label for="nric">Malaysian NRIC</label>
+    <input type="text" id="nric" readonly>
+  </div>
+
+  <div class="field">
+    <label for="passport">Passport Number</label>
+    <input type="text" id="passport" readonly>
+  </div>
+
+  <div class="field">
+    <label for="dob">Date of Birth</label>
+    <input type="text" id="dob" readonly>
+  </div>
+
+  <div class="field">
+    <label for="expiry">Expiry Date</label>
+    <input type="text" id="expiry" readonly>
+  </div>
+
+  <button class="green" id="download" disabled>
+    Download JSON
+  </button>
+
+</section>
+
+</div>
+
+<section class="card bottom">
+
+  <h2>03. Recognised Text</h2>
+
+  <textarea id="raw"
+    placeholder="Extracted document text will appear here..."
+    readonly></textarea>
+
+  <button id="copy" disabled>Copy Text</button>
+
+  <button class="secondary" id="txt" disabled>
+    Download TXT
+  </button>
+
+</section>
+
+</main>
+
+<footer>
+  NeuroOCR v1.0 | Browser OCR Prototype
+</footer>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+let imageURL = null;
+let resultData = null;
+let busy = false;
+
+const fields = [
+  "type", "name", "nric",
+  "passport", "dob", "expiry"
+];
+
+function clearResults() {
+
+  resultData = null;
+
+  fields.forEach(id => {
+    el(id).value = "";
+  });
+
+  el("raw").value = "";
+  el("confidence").textContent = "—";
+  el("time").textContent = "—";
+  el("progress").value = 0;
+  el("review").textContent = "Awaiting extraction";
+
+  el("download").disabled = true;
+  el("copy").disabled = true;
+  el("txt").disabled = true;
+}
+
+function clearDocument() {
+
+  if (busy) return;
+
+  clearResults();
+
+  if (imageURL) URL.revokeObjectURL(imageURL);
+
+  imageURL = null;
+
+  el("preview").removeAttribute("src");
+  el("preview").style.display = "none";
+  el("file").value = "";
+  el("scan").disabled = true;
+  el("status").textContent = "Waiting for document";
+}
+
+el("file").addEventListener("change", async event => {
+
+  const file = event.target.files[0];
+
+  if (!file || busy) return;
+
+  clearDocument();
+
+  if (!["image/jpeg","image/png","image/webp"]
+      .includes(file.type)) {
+
+    el("status").textContent = "Unsupported image format.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    el("status").textContent = "File exceeds 10 MB.";
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
+
+  imageURL = url;
+  el("preview").src = url;
+
+  try {
+
+    await el("preview").decode();
+
+    if (url !== imageURL) return;
+
+    const img = el("preview");
+
+    if (img.naturalWidth * img.naturalHeight > 25000000) {
+      clearDocument();
+      el("status").textContent = "Image resolution too large.";
+      return;
+    }
+
+    img.style.display = "block";
+    el("scan").disabled = false;
+    el("status").textContent = "Document ready for extraction.";
+
+  } catch {
+
+    if (url !== imageURL) return;
+
+    clearDocument();
+    el("status").textContent = "Unable to open image.";
+
+  }
+});
+
+function preprocess() {
+
+  const img = el("preview");
+  const canvas = document.createElement("canvas");
+
+  const scale = Math.min(
+    2,
+    2400 / Math.max(img.naturalWidth, img.naturalHeight)
+  );
+
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.filter = "grayscale(100%) contrast(120%)";
+
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  return canvas;
+}
+
+function extractFields(text) {
+
+  const upper = text.toUpperCase();
+
+  const nricMatches = [...new Set(
+    (upper.match(/\b\d{6}[- ]?\d{2}[- ]?\d{4}\b/g) || [])
+    .map(value => value.replace(/\D/g, ""))
+    .filter(value => {
+      const month = Number(value.slice(2,4));
+      const day = Number(value.slice(4,6));
+
+      return month >= 1 && month <= 12 &&
+        day >= 1 && day <= 31;
+    })
+  )];
+
+  let nric = null;
+
+  if (nricMatches.length === 1) {
+
+    const value = nricMatches[0];
+
+    nric = value.slice(0,6) + "-" +
+           value.slice(6,8) + "-" +
+           value.slice(8);
+  }
+
+  const passportMatch = upper.match(
+    /(?:PASSPORT\s*(?:NO\.?|NUMBER)|NO\.?\s*PASPORT)[ \t:.-]*([A-Z0-9]{6,9})\b/
+  );
+
+  const passport = passportMatch &&
+    /\d/.test(passportMatch[1])
+    ? passportMatch[1] : null;
+
+  const nameMatch = upper.match(
+    /(?:FULL NAME|NAME|NAMA)[ \t]*[:.-][ \t]*([A-Z][A-Z .'/@-]{2,80})/
+  );
+
+  const dobMatch = upper.match(
+    /(?:DATE OF BIRTH|TARIKH LAHIR|DOB)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
+  );
+
+  const expiryMatch = upper.match(
+    /(?:DATE OF EXPIRY|EXPIRY DATE|TARIKH TAMAT TEMPOH)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
+  );
+
+  let type = "General Document";
+
+  if (/PASSPORT|PASPORT|P<[A-Z]{3}/.test(upper)) {
+    type = "Passport";
+  } else if (/MYKAD|KAD PENGENALAN/.test(upper)) {
+    type = "Malaysian Identity Card";
+  } else if (/INVOICE|INVOIS/.test(upper)) {
+    type = "Invoice";
+  } else if (/RECEIPT|RESIT/.test(upper)) {
+    type = "Receipt";
+  } else if (/CERTIFICATE|SIJIL/.test(upper)) {
+    type = "Certificate";
+  } else if (/SURUHANJAYA SYARIKAT|COMPANIES COMMISSION/.test(upper)) {
+    type = "Company Document";
+  }
+
+  return {
+    type,
+    name: nameMatch ? nameMatch[1].trim() : null,
+    nric,
+    passport,
+    dob: dobMatch ? dobMatch[1] : null,
+    expiry: expiryMatch ? expiryMatch[1] : null
+  };
+}
+
+el("scan").addEventListener("click", async () => {
+
+  if (!imageURL || busy) return;
+
+  if (typeof Tesseract === "undefined") {
+    el("status").textContent =
+      "OCR engine unavailable. Check your internet connection.";
+    return;
+  }
+
+  busy = true;
+  clearResults();
+
+  el("scan").disabled = true;
+  el("file").disabled = true;
+  el("reset").disabled = true;
+
+  const start = performance.now();
+
+  let worker;
+
+  try {
+
+    el("status").textContent = "Loading OCR engine...";
+
+    const canvas = preprocess();
+
+    worker = await Tesseract.createWorker(
+      "eng",
+      1,
+      {
+        logger: message => {
+
+          if (message.status === "recognizing text") {
+
+            const percent = Math.round(message.progress * 100);
+
+            el("progress").value = percent;
+
+            el("status").textContent =
+              "Recognising document... " + percent + "%";
+
+          }
+
+        }
+      }
+    );
+
+    const { data } = await worker.recognize(canvas);
+
+    const text = data.text.trim();
+
+    const confidence = Math.round(data.confidence || 0);
+
+    const extracted = extractFields(text);
+
+    const seconds = ((performance.now() - start) / 1000)
+      .toFixed(2);
+
+    fields.forEach(id => {
+      el(id).value = extracted[id] || "Not detected";
+    });
+
+    el("raw").value = text;
+
+    el("confidence").textContent = confidence + "%";
+
+    el("time").textContent = seconds + "s";
+
+    el("progress").value = 100;
+
+    let reviewMessage;
+
+    if (!text) {
+
+      reviewMessage =
+        "REVIEW REQUIRED — No readable text detected.";
+
+    } else if (confidence < 90) {
+
+      reviewMessage =
+        "REVIEW REQUIRED — Low OCR confidence. Check the original document.";
+
+    } else {
+
+      reviewMessage =
+        "REVIEW REQUIRED — Text extracted. Verify all fields against the original document.";
+
+    }
+
+    el("review").textContent = reviewMessage;
+
+    resultData = {
+      document_type: extracted.type,
+      full_name: extracted.name,
+      nric: extracted.nric,
+      passport_number: extracted.passport,
+      date_of_birth: extracted.dob,
+      expiry_date: extracted.expiry,
+      ocr_confidence: confidence,
+      processing_seconds: Number(seconds),
+      review_required: true,
+      review_reason: reviewMessage,
+      raw_text: text
+    };
+
+    el("status").textContent = "Extraction completed.";
+
+    el("download").disabled = false;
+    el("copy").disabled = !text;
+    el("txt").disabled = !text;
+
+  } catch (error) {
+
+    el("status").textContent =
+      "Extraction failed. Check your connection or try another image.";
+
+    el("review").textContent = "REVIEW REQUIRED";
+
+  } finally {
+
+    if (worker) {
+      await worker.terminate().catch(() => {});
+    }
+
+    busy = false;
+
+    el("scan").disabled = false;
+    el("file").disabled = false;
+    el("reset").disabled = false;
+
+  }
+});
+
+function downloadFile(content, filename, type) {
+
+  const blob = new Blob([content], { type });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+el("download").addEventListener("click", () => {
+
+  if (!resultData) return;
+
+  downloadFile(
+    JSON.stringify(resultData, null, 2),
+    "NeuroOCR_Result.json",
+    "application/json"
+  );
+
+});
+
+el("txt").addEventListener("click", () => {
+
+  downloadFile(
+    el("raw").value,
+    "NeuroOCR_Text.txt",
+    "text/plain;charset=utf-8"
+  );
+
+});
+
+el("copy").addEventListener("click", async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(el("raw").value);
+
+    el("status").textContent = "Text copied successfully.";
+
+  } catch {
+
+    el("raw").select();
+
+    el("status").textContent =
+      "Press Ctrl+C to copy the selected text.";
+
+  }
+});
+
+el("reset").addEventListener("click", clearDocument);
+
+</script>
+
+</body>
+</html>
