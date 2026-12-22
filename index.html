@@ -1,345 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NeuroOCR | Intelligent Document Processing</title>
+
+<title>NeuroOCR V2.0</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 
 <style>
+
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  background: #f1f5f9;
-  font-family: Arial, sans-serif;
-  color: #17233b;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f5fa;
+    color: #172b45;
 }
 
 header {
-  background: linear-gradient(120deg,#071b38,#104c89);
-  color: white;
-  padding: 32px 7%;
+    background: linear-gradient(120deg,#071b38,#145ba5);
+    padding: 30px 7%;
+    color: white;
 }
 
 header h1 {
-  margin: 0;
-  font-size: 32px;
+    margin: 0;
+    font-size: 34px;
 }
 
 header span {
-  color: #46e5d3;
+    color: #49e7cd;
 }
 
 header p {
-  color: #c5d9ef;
-  margin-bottom: 0;
+    color: #d1e5ff;
 }
 
 main {
-  max-width: 1200px;
-  margin: 30px auto;
-  padding: 0 20px;
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
 }
 
 .card {
-  background: white;
-  border-radius: 18px;
-  padding: 25px;
-  box-shadow: 0 5px 20px #10284a0d;
-  border: 1px solid #e2e8f0;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px #00000009;
+    border: 1px solid #e2e8f0;
+    min-width: 0;
 }
 
 h2 {
-  font-size: 19px;
-  margin-top: 0;
+    margin-top: 0;
+    font-size: 20px;
 }
 
 .upload {
-  display: block;
-  border: 2px dashed #8bb8e5;
-  border-radius: 14px;
-  background: #f0f7ff;
-  padding: 35px 15px;
-  text-align: center;
-  cursor: pointer;
+    display: block;
+    padding: 35px 15px;
+    border: 2px dashed #8ab7eb;
+    border-radius: 15px;
+    text-align: center;
+    background: #eef7ff;
+    cursor: pointer;
+    margin: 15px 0;
 }
 
 .upload:hover {
-  background: #e2efff;
+    background: #dceeff;
 }
 
-.icon {
-  font-size: 38px;
-  color: #1263bd;
-}
-
-small {
-  color: #64748b;
-  line-height: 1.6;
+.uploadIcon {
+    font-size: 40px;
+    color: #1766be;
 }
 
 button {
-  background: #1263bd;
-  color: white;
-  border: none;
-  border-radius: 9px;
-  padding: 13px 18px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 12px;
+    background: #1464be;
+    color: white;
+    border: none;
+    padding: 14px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 12px;
 }
 
 button:hover {
-  background: #0c4688;
+    background: #0b4688;
 }
 
 button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: #334155;
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .green {
-  background: #087f70;
+    background: #078573;
+}
+
+.secondary {
+    background: #475569;
 }
 
 #scan {
-  width: 100%;
-  padding: 16px;
-  font-size: 16px;
+    width: 100%;
+    font-size: 17px;
 }
 
 #preview {
-  width: 100%;
-  max-height: 310px;
-  object-fit: contain;
-  border-radius: 12px;
-  margin-top: 15px;
-  display: none;
-  background: #f8fafc;
+    display: none;
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-top: 15px;
 }
 
-progress {
-  width: 100%;
-  height: 15px;
-  margin-top: 15px;
-  accent-color: #087f70;
+input[type=text],
+textarea,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d6e1ef;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 15px;
+    color: #162c48;
 }
 
-#status {
-  font-size: 14px;
-  color: #475569;
-  overflow-wrap: anywhere;
+input:focus,
+textarea:focus {
+    outline: 2px solid #1671cd;
 }
 
-.field {
-  margin: 15px 0;
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #526782;
+    margin: 15px 0 6px;
 }
 
-.field label {
-  display: block;
-  font-size: 12px;
-  color: #64748b;
-  font-weight: bold;
-  margin-bottom: 6px;
-  text-transform: uppercase;
-}
-
-input[type=text], textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d4dfeb;
-  border-radius: 8px;
-  background: #f8fafc;
-  font-size: 14px;
-  color: #17233b;
+small {
+    color: #64748b;
+    line-height: 1.6;
 }
 
 textarea {
-  height: 230px;
-  resize: vertical;
-  font-family: monospace;
-  line-height: 1.6;
+    height: 240px;
+    resize: vertical;
+    font-family: monospace;
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.metric {
-  background: #eef6ff;
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.metric strong {
-  display: block;
-  color: #1258a5;
-  font-size: 22px;
-  margin-top: 8px;
-}
-
-#review {
-  background: #fff7e6;
-  color: #975400;
-  padding: 14px;
-  border-radius: 10px;
-  font-size: 14px;
-  margin-top: 15px;
-  line-height: 1.5;
-}
-
-.bottom {
-  margin-top: 22px;
+progress {
+    width: 100%;
+    height: 18px;
+    margin-top: 18px;
+    accent-color: #078573;
 }
 
 .notice {
-  background: #e4f6f2;
-  color: #11665b;
-  padding: 15px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  font-size: 14px;
-  line-height: 1.5;
+    padding: 15px;
+    background: #e1f5f0;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    color: #126759;
+    line-height: 1.6;
+}
+
+#review {
+    background: #fff5df;
+    color: #965900;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.metric {
+    background: #edf5ff;
+    padding: 17px;
+    border-radius: 12px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 25px;
+    color: #145ba5;
+    margin-top: 8px;
+}
+
+.bottom {
+    margin-top: 22px;
+}
+
+.detected {
+    border-left: 4px solid #078573 !important;
+}
+
+.missing {
+    border-left: 4px solid #db9d27 !important;
+}
+
+.hint {
+    font-size: 12px;
+    color: #9a6500;
+    margin-top: 5px;
+}
+
+#status {
+    font-size: 14px;
+    color: #475569;
+    overflow-wrap: anywhere;
 }
 
 footer {
-  text-align: center;
-  font-size: 12px;
-  color: #64748b;
-  padding: 25px;
+    text-align: center;
+    padding: 25px;
+    font-size: 13px;
+    color: #64748b;
 }
 
 @media(max-width:750px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+    .grid {
+        grid-template-columns: 1fr;
+    }
 
-  header h1 {
-    font-size: 26px;
-  }
+    .card {
+        padding: 18px;
+    }
 
-  .card {
-    padding: 18px;
-  }
+    header h1 {
+        font-size: 27px;
+    }
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>NEURO<span>OCR</span></h1>
-  <p>Intelligent Document Processing & Data Extraction</p>
+    <h1>NEURO<span>OCR</span> V2.0</h1>
+    <p>Intelligent Document Recognition & Data Extraction</p>
 </header>
 
 <main>
 
 <div class="notice">
-  Browser-based OCR. Document images are processed locally.
-  Review extracted information before using it.
+    Browser-based document processing.
+    No API key required. Use sample documents for testing.
+    Internet access is required to load the OCR engine.
 </div>
 
 <div class="grid">
 
 <section class="card">
 
-  <h2>01. Upload Document</h2>
+<h2>01. Upload Document</h2>
 
-  <label class="upload" for="file">
-    <div class="icon">⇧</div>
-    <p><b>Click to upload your document</b></p>
+<label for="mode">DOCUMENT TYPE</label>
+
+<select id="mode">
+    <option value="auto">Auto Detection</option>
+    <option value="mykad">Malaysia MyKad</option>
+    <option value="passport">Passport</option>
+    <option value="other">General Document</option>
+</select>
+
+<label class="upload" for="file">
+    <div class="uploadIcon">⇧</div>
+    <p>Click to upload document</p>
     <small>JPG, PNG or WEBP | Maximum 10 MB</small>
-  </label>
+</label>
 
-  <input type="file" id="file"
-    accept="image/jpeg,image/png,image/webp" hidden>
+<input
+    type="file"
+    id="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+>
 
-  <img id="preview" alt="Uploaded document preview">
+<small>
+    For MyKad, upload a straight image cropped closely
+    to the four edges of the card.
+</small>
 
-  <button id="scan" disabled>
+<img id="preview" alt="Document preview">
+
+<button id="scan" disabled>
     Extract Document
-  </button>
+</button>
 
-  <progress id="progress" value="0" max="100"></progress>
+<progress id="progress" value="0" max="100"></progress>
 
-  <p id="status" role="status">Waiting for document</p>
+<p id="status" role="status">
+    Waiting for document
+</p>
 
-  <button class="secondary" id="reset">
+<button id="reset" class="secondary">
     Clear Document
-  </button>
+</button>
 
 </section>
 
 <section class="card">
 
-  <h2>02. Extraction Results</h2>
+<h2>02. Extraction Results</h2>
 
-  <div class="metrics">
+<div class="metrics">
 
     <div class="metric">
-      <small>OCR Confidence</small>
-      <strong id="confidence">—</strong>
+        <small>Full Image OCR Confidence</small>
+        <strong id="confidence">—</strong>
     </div>
 
     <div class="metric">
-      <small>Processing Time</small>
-      <strong id="time">—</strong>
+        <small>Processing Time</small>
+        <strong id="time">—</strong>
     </div>
 
-  </div>
+</div>
 
-  <div id="review">Awaiting extraction</div>
+<div id="review">
+    Awaiting extraction
+</div>
 
-  <div class="field">
-    <label for="type">Document Type</label>
-    <input type="text" id="type" readonly>
-  </div>
+<div id="fields"></div>
 
-  <div class="field">
-    <label for="name">Full Name</label>
-    <input type="text" id="name" readonly>
-  </div>
-
-  <div class="field">
-    <label for="nric">Malaysian NRIC</label>
-    <input type="text" id="nric" readonly>
-  </div>
-
-  <div class="field">
-    <label for="passport">Passport Number</label>
-    <input type="text" id="passport" readonly>
-  </div>
-
-  <div class="field">
-    <label for="dob">Date of Birth</label>
-    <input type="text" id="dob" readonly>
-  </div>
-
-  <div class="field">
-    <label for="expiry">Expiry Date</label>
-    <input type="text" id="expiry" readonly>
-  </div>
-
-  <button class="green" id="download" disabled>
+<button id="json" class="green" disabled>
     Download JSON
-  </button>
+</button>
+
+<button id="csv" class="green" disabled>
+    Download Excel CSV
+</button>
 
 </section>
 
@@ -347,419 +364,1113 @@ footer {
 
 <section class="card bottom">
 
-  <h2>03. Recognised Text</h2>
+<h2>03. Recognised Text</h2>
 
-  <textarea id="raw"
-    placeholder="Extracted document text will appear here..."
-    readonly></textarea>
+<textarea
+    id="raw"
+    placeholder="Extracted text will appear here..."
+    readonly
+></textarea>
 
-  <button id="copy" disabled>Copy Text</button>
+<button id="copy" disabled>
+    Copy Text
+</button>
 
-  <button class="secondary" id="txt" disabled>
+<button id="txt" class="secondary" disabled>
     Download TXT
-  </button>
+</button>
+
+<p>
+<small>
+    OCR confidence is an estimate.
+    Verify extracted information against the original document.
+</small>
+</p>
 
 </section>
 
 </main>
 
 <footer>
-  NeuroOCR v1.0 | Browser OCR Prototype
+    NeuroOCR V2.0 | Intelligent Document Processing
 </footer>
 
 <script>
 
-const el = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let imageURL = null;
 let resultData = null;
 let busy = false;
 
-const fields = [
-  "type", "name", "nric",
-  "passport", "dob", "expiry"
-];
+const fields = {
+    document_type: "Document Type",
+    full_name: "Full Name",
+    nric: "Malaysian NRIC",
+    date_of_birth: "Date of Birth",
+    gender: "Gender",
+    citizenship: "Citizenship",
+    address: "Residential Address",
+    postcode: "Postcode",
+    city: "City",
+    state: "State",
+    passport_number: "Passport Number",
+    expiry_date: "Expiry Date"
+};
+
+// CREATE EDITABLE RESULT FIELDS
+
+for (const [id, title] of Object.entries(fields)) {
+
+    const container = document.createElement("div");
+
+    container.id = "box_" + id;
+
+    const label = document.createElement("label");
+
+    label.textContent = title.toUpperCase();
+    label.htmlFor = id;
+
+    const input = document.createElement("input");
+
+    input.type = "text";
+    input.id = id;
+    input.placeholder = "Not detected";
+    input.disabled = true;
+
+    const hint = document.createElement("div");
+
+    hint.id = "hint_" + id;
+    hint.className = "hint";
+
+    input.addEventListener("input", () => {
+
+        if (!resultData) return;
+
+        resultData[id] = input.value.trim() || null;
+
+        resultData.sources[id] = "Manual correction";
+
+        hint.textContent = "Manually edited";
+
+        input.className = input.value.trim()
+            ? "detected"
+            : "missing";
+
+        if (id === "nric" && resultData.is_mykad) {
+
+            const dob = extractDOB(input.value);
+
+            $("date_of_birth").value = dob || "";
+
+            resultData.date_of_birth = dob;
+
+            resultData.sources.date_of_birth =
+                "NRIC-derived estimate";
+
+            $("hint_date_of_birth").textContent =
+                "Confirm the birth century";
+
+            $("date_of_birth").className =
+                dob ? "detected" : "missing";
+        }
+
+        $("review").textContent =
+            "REVIEW REQUIRED — Information has been edited. Verify before use.";
+
+        resultData.review_reason = $("review").textContent;
+    });
+
+    container.append(label, input, hint);
+
+    $("fields").appendChild(container);
+}
+
+// RESET RESULTS
 
 function clearResults() {
 
-  resultData = null;
+    resultData = null;
 
-  fields.forEach(id => {
-    el(id).value = "";
-  });
+    for (const id in fields) {
 
-  el("raw").value = "";
-  el("confidence").textContent = "—";
-  el("time").textContent = "—";
-  el("progress").value = 0;
-  el("review").textContent = "Awaiting extraction";
+        $(id).value = "";
+        $(id).className = "";
+        $(id).disabled = true;
 
-  el("download").disabled = true;
-  el("copy").disabled = true;
-  el("txt").disabled = true;
+        $("hint_" + id).textContent = "";
+        $("box_" + id).hidden = false;
+    }
+
+    $("raw").value = "";
+    $("confidence").textContent = "—";
+    $("time").textContent = "—";
+    $("progress").value = 0;
+    $("review").textContent = "Awaiting extraction";
+
+    ["json", "csv", "copy", "txt"].forEach(id => {
+        $(id).disabled = true;
+    });
 }
 
 function clearDocument() {
 
-  if (busy) return;
+    if (busy) return;
 
-  clearResults();
+    clearResults();
 
-  if (imageURL) URL.revokeObjectURL(imageURL);
-
-  imageURL = null;
-
-  el("preview").removeAttribute("src");
-  el("preview").style.display = "none";
-  el("file").value = "";
-  el("scan").disabled = true;
-  el("status").textContent = "Waiting for document";
-}
-
-el("file").addEventListener("change", async event => {
-
-  const file = event.target.files[0];
-
-  if (!file || busy) return;
-
-  clearDocument();
-
-  if (!["image/jpeg","image/png","image/webp"]
-      .includes(file.type)) {
-
-    el("status").textContent = "Unsupported image format.";
-    return;
-  }
-
-  if (file.size > 10 * 1024 * 1024) {
-    el("status").textContent = "File exceeds 10 MB.";
-    return;
-  }
-
-  const url = URL.createObjectURL(file);
-
-  imageURL = url;
-  el("preview").src = url;
-
-  try {
-
-    await el("preview").decode();
-
-    if (url !== imageURL) return;
-
-    const img = el("preview");
-
-    if (img.naturalWidth * img.naturalHeight > 25000000) {
-      clearDocument();
-      el("status").textContent = "Image resolution too large.";
-      return;
+    if (imageURL) {
+        URL.revokeObjectURL(imageURL);
     }
 
-    img.style.display = "block";
-    el("scan").disabled = false;
-    el("status").textContent = "Document ready for extraction.";
+    imageURL = null;
 
-  } catch {
+    $("preview").removeAttribute("src");
+    $("preview").style.display = "none";
 
-    if (url !== imageURL) return;
+    $("file").value = "";
+    $("scan").disabled = true;
+    $("scan").textContent = "Extract Document";
+
+    $("status").textContent = "Waiting for document";
+}
+
+$("reset").onclick = clearDocument;
+
+// IMAGE UPLOAD
+
+$("file").addEventListener("change", async event => {
+
+    const file = event.target.files[0];
+
+    if (!file || busy) return;
 
     clearDocument();
-    el("status").textContent = "Unable to open image.";
 
-  }
+    if (!["image/jpeg", "image/png", "image/webp"]
+        .includes(file.type)) {
+
+        $("status").textContent =
+            "Unsupported image format.";
+
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+
+        $("status").textContent =
+            "Maximum file size is 10 MB.";
+
+        return;
+    }
+
+    const url = URL.createObjectURL(file);
+
+    imageURL = url;
+
+    $("preview").src = url;
+
+    try {
+
+        await $("preview").decode();
+
+        if (imageURL !== url) return;
+
+        const img = $("preview");
+
+        if (img.naturalWidth * img.naturalHeight > 25000000) {
+
+            clearDocument();
+
+            $("status").textContent =
+                "Image resolution is too large.";
+
+            return;
+        }
+
+        img.style.display = "block";
+
+        $("scan").disabled = false;
+
+        $("status").textContent =
+            "Document ready for extraction.";
+
+    } catch {
+
+        if (imageURL !== url) return;
+
+        clearDocument();
+
+        $("status").textContent =
+            "Unable to open the selected image.";
+    }
 });
+
+// IMAGE PREPROCESSING
 
 function preprocess() {
 
-  const img = el("preview");
-  const canvas = document.createElement("canvas");
+    const img = $("preview");
 
-  const scale = Math.min(
-    2,
-    2400 / Math.max(img.naturalWidth, img.naturalHeight)
-  );
+    const canvas = document.createElement("canvas");
 
-  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-  const ctx = canvas.getContext("2d");
-
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.filter = "grayscale(100%) contrast(120%)";
-
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  return canvas;
-}
-
-function extractFields(text) {
-
-  const upper = text.toUpperCase();
-
-  const nricMatches = [...new Set(
-    (upper.match(/\b\d{6}[- ]?\d{2}[- ]?\d{4}\b/g) || [])
-    .map(value => value.replace(/\D/g, ""))
-    .filter(value => {
-      const month = Number(value.slice(2,4));
-      const day = Number(value.slice(4,6));
-
-      return month >= 1 && month <= 12 &&
-        day >= 1 && day <= 31;
-    })
-  )];
-
-  let nric = null;
-
-  if (nricMatches.length === 1) {
-
-    const value = nricMatches[0];
-
-    nric = value.slice(0,6) + "-" +
-           value.slice(6,8) + "-" +
-           value.slice(8);
-  }
-
-  const passportMatch = upper.match(
-    /(?:PASSPORT\s*(?:NO\.?|NUMBER)|NO\.?\s*PASPORT)[ \t:.-]*([A-Z0-9]{6,9})\b/
-  );
-
-  const passport = passportMatch &&
-    /\d/.test(passportMatch[1])
-    ? passportMatch[1] : null;
-
-  const nameMatch = upper.match(
-    /(?:FULL NAME|NAME|NAMA)[ \t]*[:.-][ \t]*([A-Z][A-Z .'/@-]{2,80})/
-  );
-
-  const dobMatch = upper.match(
-    /(?:DATE OF BIRTH|TARIKH LAHIR|DOB)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
-  );
-
-  const expiryMatch = upper.match(
-    /(?:DATE OF EXPIRY|EXPIRY DATE|TARIKH TAMAT TEMPOH)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
-  );
-
-  let type = "General Document";
-
-  if (/PASSPORT|PASPORT|P<[A-Z]{3}/.test(upper)) {
-    type = "Passport";
-  } else if (/MYKAD|KAD PENGENALAN/.test(upper)) {
-    type = "Malaysian Identity Card";
-  } else if (/INVOICE|INVOIS/.test(upper)) {
-    type = "Invoice";
-  } else if (/RECEIPT|RESIT/.test(upper)) {
-    type = "Receipt";
-  } else if (/CERTIFICATE|SIJIL/.test(upper)) {
-    type = "Certificate";
-  } else if (/SURUHANJAYA SYARIKAT|COMPANIES COMMISSION/.test(upper)) {
-    type = "Company Document";
-  }
-
-  return {
-    type,
-    name: nameMatch ? nameMatch[1].trim() : null,
-    nric,
-    passport,
-    dob: dobMatch ? dobMatch[1] : null,
-    expiry: expiryMatch ? expiryMatch[1] : null
-  };
-}
-
-el("scan").addEventListener("click", async () => {
-
-  if (!imageURL || busy) return;
-
-  if (typeof Tesseract === "undefined") {
-    el("status").textContent =
-      "OCR engine unavailable. Check your internet connection.";
-    return;
-  }
-
-  busy = true;
-  clearResults();
-
-  el("scan").disabled = true;
-  el("file").disabled = true;
-  el("reset").disabled = true;
-
-  const start = performance.now();
-
-  let worker;
-
-  try {
-
-    el("status").textContent = "Loading OCR engine...";
-
-    const canvas = preprocess();
-
-    worker = await Tesseract.createWorker(
-      "eng",
-      1,
-      {
-        logger: message => {
-
-          if (message.status === "recognizing text") {
-
-            const percent = Math.round(message.progress * 100);
-
-            el("progress").value = percent;
-
-            el("status").textContent =
-              "Recognising document... " + percent + "%";
-
-          }
-
-        }
-      }
+    const scale = Math.min(
+        3,
+        2400 / Math.max(
+            img.naturalWidth,
+            img.naturalHeight
+        )
     );
 
-    const { data } = await worker.recognize(canvas);
+    canvas.width = Math.max(
+        1,
+        Math.round(img.naturalWidth * scale)
+    );
 
-    const text = data.text.trim();
+    canvas.height = Math.max(
+        1,
+        Math.round(img.naturalHeight * scale)
+    );
 
-    const confidence = Math.round(data.confidence || 0);
+    const ctx = canvas.getContext("2d");
 
-    const extracted = extractFields(text);
+    ctx.fillStyle = "white";
 
-    const seconds = ((performance.now() - start) / 1000)
-      .toFixed(2);
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
-    fields.forEach(id => {
-      el(id).value = extracted[id] || "Not detected";
+    ctx.filter = "grayscale(100%) contrast(125%)";
+
+    ctx.drawImage(
+        img,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    return canvas;
+}
+
+// REGION-SPECIFIC OCR
+
+function cropRegion(x, y, width, height, threshold = true) {
+
+    const img = $("preview");
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.round(width * 2130);
+
+    canvas.height = Math.round(height * 1365);
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.fillStyle = "white";
+
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(
+        img,
+        x * img.naturalWidth,
+        y * img.naturalHeight,
+        width * img.naturalWidth,
+        height * img.naturalHeight,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const imageData = ctx.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const pixels = imageData.data;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+
+        let grey =
+            pixels[i] * 0.21 +
+            pixels[i + 1] * 0.72 +
+            pixels[i + 2] * 0.07;
+
+        if (threshold) {
+
+            grey = grey < 112 ? 0 : 255;
+
+        } else {
+
+            grey = Math.min(
+                255,
+                Math.max(0, (grey - 115) * 1.45 + 115)
+            );
+        }
+
+        pixels[i] = grey;
+        pixels[i + 1] = grey;
+        pixels[i + 2] = grey;
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+
+    return canvas;
+}
+
+// NRIC DETECTION
+
+function extractNRIC(text) {
+
+    const matches = text.match(
+        /\b\d{6}[- ]?\d{2}[- ]?\d{4}\b/g
+    ) || [];
+
+    const numbers = [...new Set(
+
+        matches.map(value =>
+            value.replace(/\D/g, "")
+        )
+
+    )];
+
+    if (numbers.length !== 1) return null;
+
+    const n = numbers[0];
+
+    return n.slice(0, 6) + "-" +
+           n.slice(6, 8) + "-" +
+           n.slice(8);
+}
+
+// DATE OF BIRTH FROM NRIC
+
+function extractDOB(nric) {
+
+    if (!nric) return null;
+
+    const digits = nric.replace(/[- ]/g, "");
+
+    if (!/^\d{12}$/.test(digits)) return null;
+
+    const yy = Number(digits.slice(0, 2));
+
+    const month = Number(digits.slice(2, 4));
+
+    const day = Number(digits.slice(4, 6));
+
+    const today = new Date();
+
+    let year =
+        Math.floor(today.getFullYear() / 100) * 100 + yy;
+
+    if (new Date(year, month - 1, day) > today) {
+        year -= 100;
+    }
+
+    const date = new Date(year, month - 1, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return String(day).padStart(2, "0") + "/" +
+           String(month).padStart(2, "0") + "/" +
+           year;
+}
+
+// MULTILINE NAME EXTRACTION
+
+function extractName(text) {
+
+    const lines = text
+        .toUpperCase()
+        .split(/\n/)
+        .map(line => line.trim().replace(/\s+/g, " "))
+        .filter(Boolean);
+
+    const names = [];
+
+    for (let line of lines) {
+
+        line = line.replace(
+            /^(NAMA|NAME)\s*:\s*/,
+            ""
+        );
+
+        if (
+            /\b(GDW|JALAN|JLN|KAMPUNG|KG|TAMAN|LORONG|BLOK|WARGANEGARA|MALAYSIA|MYKAD|KAD|PENGENALAN|NO|SABAH|SARAWAK|LELAKI|PEREMPUAN|ALAMAT)\b|\d/
+            .test(line)
+        ) {
+            break;
+        }
+
+        if (
+            /^[A-Z][A-Z .@'’/()-]*$/.test(line) &&
+            /[A-Z]{2}/.test(line)
+        ) {
+            names.push(line);
+        }
+    }
+
+    if (names.length === 0 || names.length > 3) {
+        return null;
+    }
+
+    return names.join(" ");
+}
+
+// ADDRESS EXTRACTION
+
+function extractAddress(text) {
+
+    const lines = text
+        .toUpperCase()
+        .split(/\n/)
+        .map(line => line.trim().replace(/\s+/g, " "))
+        .filter(Boolean);
+
+    const index = lines.findIndex(line =>
+        /^\d{5}\s+/.test(line)
+    );
+
+    if (index < 0) {
+        return {
+            address: null,
+            postcode: null,
+            city: null,
+            state: null
+        };
+    }
+
+    return {
+
+        address: lines.slice(0, index).join(", ") || null,
+
+        postcode: lines[index].slice(0, 5),
+
+        city: lines[index].slice(6).trim() || null,
+
+        state: lines[index + 1] || null
+    };
+}
+
+// DOCUMENT CLASSIFICATION
+
+function classifyDocument(text) {
+
+    const value = text.toUpperCase();
+
+    if (/MYKAD|KAD PENGENALAN/.test(value)) {
+        return "Malaysian Identity Card";
+    }
+
+    if (/PASSPORT|PASPORT|P<[A-Z]{3}/.test(value)) {
+        return "Passport";
+    }
+
+    if (/INVOICE|INVOIS/.test(value)) {
+        return "Invoice";
+    }
+
+    if (/RECEIPT|RESIT/.test(value)) {
+        return "Receipt";
+    }
+
+    if (/CERTIFICATE|SIJIL/.test(value)) {
+        return "Certificate";
+    }
+
+    if (/SURUHANJAYA SYARIKAT|COMPANIES COMMISSION/.test(value)) {
+        return "Company Document";
+    }
+
+    return "General Document";
+}
+
+// GENERAL DOCUMENT EXTRACTION
+
+function extractGeneral(text) {
+
+    const value = text.toUpperCase();
+
+    const get = regex =>
+        value.match(regex)?.[1]?.trim() || null;
+
+    const passport = get(
+        /(?:PASSPORT\s*(?:NO\.?|NUMBER)|NO\.?\s*PASPORT)[ \t:.-]*([A-Z0-9]{6,9})\b/
+    );
+
+    return {
+
+        document_type: classifyDocument(text),
+
+        full_name: get(
+            /^\s*(?:FULL NAME|NAME|NAMA)[ \t]*[:.-][ \t]*([A-Z][A-Z .'/@-]{2,80})/m
+        ),
+
+        nric: extractNRIC(text),
+
+        passport_number:
+            passport && /\d/.test(passport)
+            ? passport : null,
+
+        date_of_birth: get(
+            /(?:DATE OF BIRTH|TARIKH LAHIR|DOB)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
+        ),
+
+        expiry_date: get(
+            /(?:DATE OF EXPIRY|EXPIRY DATE|TARIKH TAMAT TEMPOH)[ \t:.-]*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/
+        )
+    };
+}
+
+// MAIN OCR PROCESS
+
+$("scan").onclick = async () => {
+
+    if (busy || !imageURL) return;
+
+    if (typeof Tesseract === "undefined") {
+
+        $("status").textContent =
+            "OCR engine unavailable. Check your internet connection.";
+
+        return;
+    }
+
+    busy = true;
+
+    clearResults();
+
+    ["scan", "reset", "file", "mode"].forEach(id => {
+        $(id).disabled = true;
     });
 
-    el("raw").value = text;
+    const start = performance.now();
 
-    el("confidence").textContent = confidence + "%";
+    let worker;
 
-    el("time").textContent = seconds + "s";
+    try {
 
-    el("progress").value = 100;
+        $("status").textContent = "Loading OCR engine...";
 
-    let reviewMessage;
+        $("progress").value = 5;
 
-    if (!text) {
+        worker = await Tesseract.createWorker("eng", 1);
 
-      reviewMessage =
-        "REVIEW REQUIRED — No readable text detected.";
+        $("status").textContent =
+            "Reading complete document...";
 
-    } else if (confidence < 90) {
+        $("progress").value = 15;
 
-      reviewMessage =
-        "REVIEW REQUIRED — Low OCR confidence. Check the original document.";
+        const fullResult = await worker.recognize(
+            preprocess()
+        );
 
-    } else {
+        const text = fullResult.data.text.trim();
 
-      reviewMessage =
-        "REVIEW REQUIRED — Text extracted. Verify all fields against the original document.";
+        const confidence = Math.round(
+            fullResult.data.confidence || 0
+        );
 
+        const extracted = extractGeneral(text);
+
+        const sources = {};
+
+        const evidence = {};
+
+        const warnings = [];
+
+        const mode = $("mode").value;
+
+        const isMyKad =
+            mode === "mykad" ||
+            (
+                mode === "auto" &&
+                (
+                    extracted.document_type ===
+                    "Malaysian Identity Card" ||
+                    (
+                        extracted.nric &&
+                        extracted.document_type ===
+                        "General Document"
+                    )
+                )
+            );
+
+        if (mode === "passport") {
+            extracted.document_type = "Passport";
+        }
+
+        $("progress").value = 30;
+
+        if (isMyKad) {
+
+            extracted.document_type =
+                "Malaysian Identity Card";
+
+            extracted.passport_number = null;
+
+            extracted.expiry_date = null;
+
+            await worker.setParameters({
+                tessedit_pageseg_mode: "6"
+            });
+
+            async function readRegion(
+                key,
+                coordinates,
+                threshold = true
+            ) {
+
+                $("status").textContent =
+                    "Reading " + key + "...";
+
+                const canvas = cropRegion(
+                    ...coordinates,
+                    threshold
+                );
+
+                const response = await worker.recognize(canvas);
+
+                evidence[key] = {
+                    text: response.data.text.trim(),
+                    confidence: response.data.confidence
+                };
+
+                return response.data.text;
+            }
+
+            // PASS 1: NRIC
+
+            const nricText = await readRegion(
+                "NRIC",
+                [0.02, 0.211, 0.493, 0.119]
+            );
+
+            const focusedNRIC = extractNRIC(nricText);
+
+            if (
+                focusedNRIC &&
+                extracted.nric &&
+                focusedNRIC !== extracted.nric
+            ) {
+
+                extracted.nric = null;
+
+                warnings.push(
+                    "Conflicting NRIC readings. Check manually."
+                );
+
+            } else if (focusedNRIC) {
+
+                extracted.nric = focusedNRIC;
+
+                sources.nric = "Focused NRIC scan";
+            }
+
+            $("progress").value = 45;
+
+            // PASS 2: FULL NAME
+
+            const nameRegion = [
+                0.02, 0.62, 0.60, 0.189
+            ];
+
+            const nameText = await readRegion(
+                "Full Name",
+                nameRegion
+            );
+
+            let detectedName = extractName(nameText);
+
+            // RETRY WHEN NAME IS MISSING
+
+            if (!detectedName) {
+
+                const retryName = await readRegion(
+                    "Name Retry",
+                    nameRegion,
+                    false
+                );
+
+                detectedName = extractName(retryName);
+            }
+
+            if (detectedName) {
+
+                extracted.full_name = detectedName;
+
+                sources.full_name =
+                    "Focused name scan — verify spelling";
+
+            } else if (!extracted.full_name) {
+
+                warnings.push(
+                    "Full name requires manual review."
+                );
+            }
+
+            $("progress").value = 60;
+
+            // PASS 3: DATE OF BIRTH
+
+            extracted.date_of_birth =
+                extractDOB(extracted.nric);
+
+            if (extracted.date_of_birth) {
+
+                sources.date_of_birth =
+                    "NRIC-derived estimate — confirm century";
+
+                warnings.push(
+                    "Confirm the birth century against reliable evidence."
+                );
+
+            } else {
+
+                warnings.push(
+                    "Unable to determine a valid birth date."
+                );
+            }
+
+            $("progress").value = 70;
+
+            // PASS 4: ADDRESS
+
+            const addressText = await readRegion(
+                "Address",
+                [0.02, 0.80, 0.606, 0.198]
+            );
+
+            const addressData =
+                extractAddress(addressText);
+
+            Object.assign(extracted, addressData);
+
+            for (const key in addressData) {
+
+                if (addressData[key]) {
+                    sources[key] = "Focused address scan";
+                }
+            }
+
+            if (!extracted.postcode) {
+
+                warnings.push(
+                    "Address or postcode requires review."
+                );
+            }
+
+            $("progress").value = 85;
+
+            // PASS 5: CITIZENSHIP AND GENDER
+
+            const detailsText = await readRegion(
+                "Printed Details",
+                [0.67, 0.856, 0.32, 0.14]
+            );
+
+            const details = detailsText.toUpperCase();
+
+            extracted.citizenship =
+                details.match(/\bWARGANEGARA\b/)?.[0]
+                || null;
+
+            extracted.gender =
+                details.match(
+                    /\b(LELAKI|PEREMPUAN)\b/
+                )?.[0] || null;
+
+            if (extracted.citizenship) {
+                sources.citizenship = "Printed document";
+            }
+
+            if (extracted.gender) {
+                sources.gender = "Printed document";
+            }
+        }
+
+        $("progress").value = 95;
+
+        // DISPLAY RESULTS
+
+        for (const id in fields) {
+
+            const value = extracted[id] || "";
+
+            $(id).value = value;
+
+            $(id).disabled = false;
+
+            $(id).className =
+                value ? "detected" : "missing";
+
+            $("hint_" + id).textContent =
+                sources[id] || "";
+
+            if (isMyKad) {
+
+                $("box_" + id).hidden =
+                    ["passport_number", "expiry_date"]
+                    .includes(id);
+
+            } else {
+
+                $("box_" + id).hidden =
+                    [
+                        "gender",
+                        "citizenship",
+                        "address",
+                        "postcode",
+                        "city",
+                        "state"
+                    ].includes(id);
+            }
+        }
+
+        const seconds = Number(
+            ((performance.now() - start) / 1000)
+            .toFixed(2)
+        );
+
+        $("confidence").textContent =
+            confidence + "%";
+
+        $("time").textContent =
+            seconds + "s";
+
+        let rawText = text;
+
+        for (const [key, data] of Object.entries(evidence)) {
+
+            rawText +=
+                "\n\n--- " + key + " (" +
+                data.confidence + "%) ---\n" +
+                data.text;
+        }
+
+        $("raw").value = rawText;
+
+        if (confidence < 90) {
+
+            warnings.push(
+                "Low overall OCR confidence. Check extracted fields."
+            );
+        }
+
+        $("review").textContent = [
+
+            "REVIEW REQUIRED — Verify all extracted information.",
+
+            ...warnings
+
+        ].join("\n");
+
+        resultData = {
+
+            ...extracted,
+
+            is_mykad: isMyKad,
+
+            sources: sources,
+
+            region_evidence: evidence,
+
+            ocr_confidence: confidence,
+
+            processing_seconds: seconds,
+
+            review_required: true,
+
+            review_reason: $("review").textContent,
+
+            raw_text: text
+        };
+
+        $("progress").value = 100;
+
+        $("status").textContent =
+            "Extraction completed successfully.";
+
+        $("scan").textContent = "Re-scan Document";
+
+        $("json").disabled = false;
+
+        $("csv").disabled = false;
+
+        $("copy").disabled = !rawText.trim();
+
+        $("txt").disabled = !rawText.trim();
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("status").textContent =
+            "Extraction failed. Check the image and internet connection.";
+
+        $("review").textContent =
+            "REVIEW REQUIRED — Unable to complete extraction.";
+
+    } finally {
+
+        if (worker) {
+            await worker.terminate().catch(() => {});
+        }
+
+        busy = false;
+
+        ["scan", "reset", "file", "mode"].forEach(id => {
+            $(id).disabled = false;
+        });
     }
+};
 
-    el("review").textContent = reviewMessage;
-
-    resultData = {
-      document_type: extracted.type,
-      full_name: extracted.name,
-      nric: extracted.nric,
-      passport_number: extracted.passport,
-      date_of_birth: extracted.dob,
-      expiry_date: extracted.expiry,
-      ocr_confidence: confidence,
-      processing_seconds: Number(seconds),
-      review_required: true,
-      review_reason: reviewMessage,
-      raw_text: text
-    };
-
-    el("status").textContent = "Extraction completed.";
-
-    el("download").disabled = false;
-    el("copy").disabled = !text;
-    el("txt").disabled = !text;
-
-  } catch (error) {
-
-    el("status").textContent =
-      "Extraction failed. Check your connection or try another image.";
-
-    el("review").textContent = "REVIEW REQUIRED";
-
-  } finally {
-
-    if (worker) {
-      await worker.terminate().catch(() => {});
-    }
-
-    busy = false;
-
-    el("scan").disabled = false;
-    el("file").disabled = false;
-    el("reset").disabled = false;
-
-  }
-});
+// DOWNLOAD FUNCTION
 
 function downloadFile(content, filename, type) {
 
-  const blob = new Blob([content], { type });
+    const blob = new Blob(
+        [content],
+        { type: type }
+    );
 
-  const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
 
-  const link = document.createElement("a");
+    const link = document.createElement("a");
 
-  link.href = url;
-  link.download = filename;
+    link.href = url;
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+    link.download = filename;
 
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1500);
 }
 
-el("download").addEventListener("click", () => {
+// JSON EXPORT
 
-  if (!resultData) return;
+$("json").onclick = () => {
 
-  downloadFile(
-    JSON.stringify(resultData, null, 2),
-    "NeuroOCR_Result.json",
-    "application/json"
-  );
+    if (!resultData) return;
 
-});
+    downloadFile(
+        JSON.stringify(resultData, null, 2),
+        "NeuroOCR_Result.json",
+        "application/json"
+    );
+};
 
-el("txt").addEventListener("click", () => {
+// EXCEL-COMPATIBLE CSV EXPORT
 
-  downloadFile(
-    el("raw").value,
-    "NeuroOCR_Text.txt",
-    "text/plain;charset=utf-8"
-  );
+$("csv").onclick = () => {
 
-});
+    if (!resultData) return;
 
-el("copy").addEventListener("click", async () => {
+    function escapeCSV(value) {
 
-  try {
+        let text = String(value ?? "");
 
-    await navigator.clipboard.writeText(el("raw").value);
+        if (/^[\s]*[=+\-@]/.test(text)) {
+            text = "'" + text;
+        }
 
-    el("status").textContent = "Text copied successfully.";
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
 
-  } catch {
+    const rows = [
+        ["Field", "Extracted Value", "Source"]
+    ];
 
-    el("raw").select();
+    for (const id in fields) {
 
-    el("status").textContent =
-      "Press Ctrl+C to copy the selected text.";
+        if ($("box_" + id).hidden) continue;
 
-  }
-});
+        rows.push([
 
-el("reset").addEventListener("click", clearDocument);
+            fields[id],
+
+            resultData[id] || "",
+
+            resultData.sources[id] || "Full document"
+        ]);
+    }
+
+    rows.push([
+        "OCR Confidence",
+        resultData.ocr_confidence + "%",
+        "OCR Engine"
+    ]);
+
+    rows.push([
+        "Review Required",
+        "Yes",
+        resultData.review_reason
+    ]);
+
+    const csv = rows.map(row =>
+        row.map(escapeCSV).join(",")
+    ).join("\r\n");
+
+    downloadFile(
+        "\uFEFF" + csv,
+        "NeuroOCR_Result.csv",
+        "text/csv;charset=utf-8"
+    );
+};
+
+// TEXT EXPORT
+
+$("txt").onclick = () => {
+
+    downloadFile(
+        $("raw").value,
+        "NeuroOCR_Text.txt",
+        "text/plain;charset=utf-8"
+    );
+};
+
+// COPY TEXT
+
+$("copy").onclick = async () => {
+
+    try {
+
+        await navigator.clipboard.writeText(
+            $("raw").value
+        );
+
+        $("status").textContent =
+            "Text copied successfully.";
+
+    } catch {
+
+        $("raw").select();
+
+        $("status").textContent =
+            "Press Ctrl+C to copy the selected text.";
+    }
+};
 
 </script>
 
